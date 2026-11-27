@@ -1,49 +1,41 @@
 % Role C contribution included by main.tex.
-% Source: Zhou et al., Sections 4, 4.1--4.3, Figure 5, pp. 324--327.
-% Uses bibliography key zhou2003consistency from references.bib.
-\subsection{Experimental evidence and its limits}
-Zhou et al.~\cite{zhou2003consistency} evaluate their method using a
-two-moons illustration, a four-class subset of USPS handwritten digits
-(3,874 examples), and four newsgroup topics (3,970 documents represented
-by 8,014 features). The real-data comparisons include 1-nearest neighbor,
-one-versus-rest RBF SVMs, a harmonic Gaussian field method with class mass
-normalization, and two consistency variants. Error is measured on unrevealed
-labels, with the digit and text results averaged over 100 trials and at least
-one labeled example per class. The consistency methods use $\alpha=0.99$.
-
-Figure~5 of the original paper shows substantially lower digit-recognition
-error for the main consistency method than for the supervised baselines.
-The text results are more qualified: the harmonic method performs better
-at some label budgets. These findings support exploiting unlabeled structure
-under the tested conditions, rather than universal superiority over other
-semi-supervised methods. The authors' explanation of the harmonic method's
-nonmonotonic text results emphasizes the reliability of class-proportion
-estimates used in class mass normalization.
-
-A central limitation is model selection. The authors use each algorithm's
-respective optimal parameters while acknowledging the difficulty of choosing
-parameters with very few labels. The reported comparisons therefore leave
-practical label-scarce tuning unresolved. In addition, ensuring label coverage
-of every class is a favorable assumption, and the absence of displayed error
-bars in Figure~5 limits interpretation of small differences between curves.
-These are our assessments of the evidence, not additional experimental findings.
+% Paper evidence: Zhou et al., Sections 4.1--4.3 and Figure 5.
+\subsection{Experimental evidence from the paper}
+Zhou et al.~\citep{zhou2003consistency} illustrate LGC on two interlocking
+moons and evaluate it on four USPS digit classes (3,874 images) and four of
+the 20 Newsgroups topics (3,970 documents). For the two real datasets, they
+average classification error on the unrevealed labels across 100 trials at
+each label budget, ensuring at least one revealed example per class.
+Figure~5 in the paper shows that LGC had lower error than 1-NN and the RBF
+SVM across the displayed USPS label budgets. On the text task, the harmonic
+Gaussian field method with class mass normalization had lower error than
+LGC at several label budgets, including four revealed labels. The figure
+reports means without error bars, which limits what can be inferred from
+small differences between curves.
 
 \subsection{Our partial reproduction on two moons}
-For each of ten fixed seeds (0--9), we generated 400 two-moons points
-with Gaussian coordinate noise of standard deviation 0.08. We revealed one
-uniformly sampled label per class and scored predictions on the other 398
-points. Euclidean 1-NN and our NumPy LGC implementation used the same
-coordinates and revealed labels in each trial.
+For each of ten fixed seeds (0--9), we used NumPy to generate 400 points on
+two interlocking semicircles and added Gaussian coordinate noise with
+standard deviation 0.08. We revealed one uniformly sampled label per class
+and measured error on the remaining 398 points. Both methods received the
+same revealed labels in each trial. Euclidean 1-NN copied the nearest
+revealed label, while LGC used all point coordinates to build its graph.
+The unrevealed labels were used only for scoring.
 
-At our fixed setting of $\sigma=0.15$ and $\alpha=0.99$, mean error across
-seeds was $0.45\%$ for LGC (sample SD 0.54 percentage points), compared with
-$22.36\%$ for 1-NN (SD 4.22 percentage points). At this setting, LGC had lower error in all ten paired trials. Its per-seed accuracies also matched the independent fixed-point
-check described in Section~\ref{sec:theory}.
+At our fixed setting of $\sigma=0.15$ and $\alpha=0.99$, LGC averaged
+$0.45\%$ error (sample SD 0.54 percentage points), compared with $22.36\%$
+for 1-NN (SD 4.22 percentage points). LGC had lower error in all ten paired
+trials at this setting. This agrees qualitatively with the paper's
+Section~4.1 demonstration: LGC followed the curved class structure, while
+1-NN misclassified parts of the moons. Our error rates compare the two
+methods on our generated data. The paper's USPS and text studies are
+separate evaluations.
 
-A descriptive sweep held $\alpha$, data, and revealed labels fixed. LGC mean
-error was $0.15\%$, $0.10\%$, $0.45\%$, $14.07\%$, and $32.59\%$ at
-$\sigma=0.05, 0.10, 0.15, 0.30,$ and $0.60$, respectively. The results show
-that label propagation can exploit the curved structure, and that the
-advantage depends on the graph bandwidth. The sweep describes sensitivity
-on these trials. Our results concern generated toy data with a label from
-each class, so their scope is narrower than the paper's image and text studies.
+Choosing a bandwidth with only two revealed labels was a practical
+challenge. We kept the initial setting of $\sigma=0.15$ for the main
+comparison and used the same ten trials for a descriptive sweep. Mean LGC
+error was lower at $\sigma=0.10$ ($0.10\%$), but rose to $32.59\%$ at
+$\sigma=0.60$, where stronger connections across the two moons can spread
+scores between classes. The sweep characterizes sensitivity on these
+trials. Selecting a bandwidth from it would require fresh trials to
+estimate the selected setting's performance.
