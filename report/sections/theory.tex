@@ -16,7 +16,7 @@ converges, and iterating from any starting point gives
 the paper's closed form (its Eq.~3 up to the constant $1-\alpha$, which does not
 affect the argmax rule). Writing $F(t) - F^{*} = (\alpha S)^{t}\,(F(0) - F^{*})$
 shows both advertised properties at once: the limit is independent of $F(0)$, and
-the error decays geometrically at rate $\alpha$.
+the error decays at least as fast as $\alpha^t$ in Frobenius norm.
 
 Equation~\eqref{eq:fixedpoint} is not a lucky coincidence of the iteration; it is
 the unique global minimiser of a regularised objective. With
@@ -38,14 +38,14 @@ keeps the clamping term instead of imposing harmonicity.
 
 \paragraph{Verification.}
 We checked these claims numerically rather than trusting the derivation
-(\texttt{experiments/convergence\_check.py}). Iterating to residual tolerance
-$10^{-12}$ agrees with the direct solve to $8\times10^{-11}$ max-abs on Role C's ten
-fixed trials, with zero argmax disagreements, and the observed stopping error equals
-$\mathrm{tol}/(1-\alpha)$ in every run: the residual criterion carries an extra factor
-$(1-\alpha)$ relative to the error. Stationarity of $\mathcal{Q}$ at $F^{*}$ holds to
+(\texttt{experiments/convergence\_check.py}). At residual tolerance $10^{-12}$ and $\alpha=0.99$, the maximum entrywise
+difference from the direct solve was $8.27\times10^{-11}$ across the ten fixed
+trials, with zero prediction disagreements. This is consistent with the error
+scale $\mathrm{tol}/(1-\alpha)$. In Frobenius norm, the error is bounded by
+the residual norm divided by $1-\alpha$. Stationarity of $\mathcal{Q}$ at $F^{*}$ holds to
 $2\times10^{-17}$, and every random perturbation we tested raised $\mathcal{Q}$. The
 measured decay slope is slightly steeper than the worst case $\ln\alpha$, because the
 $\lambda=1$ eigenmode nearly cancels for these starts. Appendix~\ref{app:convergence}
-gives the sweep (Table~\ref{tab:convergence}, Figure~\ref{fig:rate}) and audits the
-identities of the paper's Section~2 (Table~\ref{tab:variants}), where one printed form
-is false as algebra and harmless in use.
+gives the sweep (Table~\ref{tab:convergence}, Figure~\ref{fig:rate}) and
+Appendix~\ref{app:variants} explains the classification equivalence of the
+paper's transpose variant (Table~\ref{tab:variants}).

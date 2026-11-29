@@ -46,9 +46,9 @@ whose labels are diffused until a single score matrix satisfies local and global
 consistency at once. We re-derive why the iteration converges and why its limit
 is the unique minimiser of the paper's regularised objective, then check every
 claim on our own NumPy implementation: iteration and direct solve agree to
-$9\times10^{-11}$, the stopping error equals $\mathrm{tol}/(1-\alpha)$ exactly as
-the contraction analysis predicts, and one printed Section-2 matrix identity is
-false as written while harmless in use. On generated two-moons data our reproduction
+$8.27\times10^{-11}$ in the ten paired trials. The observed stopping differences
+are consistent with the contraction analysis, and we clarify why the paper's
+transpose variant gives equivalent classifications. On generated two-moons data our reproduction
 reaches $0.45\%$ error against $22.36\%$ for 1-NN at $\sigma=0.15$ and degrades
 to $32.59\%$ at $\sigma=0.60$: the mechanism holds, the bandwidth that makes it
 hold is the open problem.

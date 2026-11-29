@@ -7,8 +7,8 @@
 Everything tidy about the method --- real spectrum in $[-1,1]$, geometric decay,
 a unique minimiser --- follows from the symmetric normalisation of $W$, not from
 the labels. So the substantive modelling decision is $W$ itself: one RBF kernel
-with a zero diagonal, whose single parameter $\sigma$ decides which edges exist
-at all. Local and global consistency are assumptions \emph{about} that graph,
+with a zero diagonal, whose bandwidth $\sigma$ controls how quickly edge
+weights decrease with distance. Local and global consistency are assumptions \emph{about} that graph,
 not properties readable off a dataset: connect two clusters of different class
 and propagation will leak one into the other. Our sweep shows how sharply it
 bites --- with $\alpha$, the data and the revealed labels fixed, mean LGC error
@@ -29,28 +29,25 @@ but arbitrary, and Table~\ref{tab:sweep} prices the arbitrariness. With two
 revealed labels there is almost nothing to validate against, which makes
 bandwidth stability the most useful follow-up to this paper.
 
-\paragraph{$\alpha$ costs iterations, not accuracy.}
-The contraction factor is $\alpha$, so hitting residual tolerance
-$\mathrm{tol}$ costs error $\approx\mathrm{tol}/(1-\alpha)$ and roughly
-$\ln(\mathrm{tol})/\ln(\alpha)$ iterations --- 1{,}405 measured at $\alpha=0.99$,
-10{,}860 at $0.999$ (Table~\ref{tab:convergence}, where the bounds hold but are
-loose). Toy accuracy rose monotonically over the same range
-($0.77\to1.00$): $\alpha$ behaves as the advertised local-versus-global knob, and
-on a real graph it decides affordability.
+\paragraph{The effect of $\alpha$ on runtime and accuracy.}
+As $\alpha$ approaches one, the worst-case geometric decay slows. In our
+200-point check, the iteration count rose from 1{,}405 at $\alpha=0.99$ to
+10{,}860 at $\alpha=0.999$ (Table~\ref{tab:convergence}). Accuracy also varied
+with $\alpha$, rising from $0.77$ to $1.00$ across the tested settings on
+that toy graph.
 
 \paragraph{The linear algebra is dense.}
 Building $W$ costs $O(n^{2})$ time and memory and the closed form needs a dense
 solve: at $n=10^{5}$ the affinity alone is $10^{10}$ entries, roughly 80\,GB in
 float64. Past the paper's own scale, sparse $k$-NN graphs with an iterative
-solve, or its Figure~4 out-of-sample route, are the ways forward --- neither of
-which we implemented.
+solver could reduce the cost. Figure~4 of the paper illustrates a separate use
+of LGC: smoothing an RBF SVM's predictions on the toy points.
 
-\paragraph{One printed identity is wrong, harmlessly.}
-Our audit (Appendix~\ref{app:variants}) finds Section~2's transpose claim false
-as matrix algebra (relative gap $0.82$) while the corrected form, carrying an
-extra $D$, verifies to $1.4\times10^{-15}$: a positive per-row rescaling leaves
-the argmax untouched, and no variant moved more than $6/200$ toy predictions ---
-a robustness finding as well as a correction.
+\paragraph{Equivalence of the transpose variant.}
+The score forms in Section~2 differ by positive row scaling, which preserves
+each point's predicted label (Appendix~\ref{app:variants}). On our 200-point
+toy graph, the tested variants changed six predictions relative to the main
+$S$-based method.
 
 \paragraph{What our evidence is not.}
 Ours is 400 synthetic points, one revealed label per class, scored transductively

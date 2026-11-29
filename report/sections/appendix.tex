@@ -43,11 +43,10 @@ $\lVert F_{\text{iter}}-F_{\text{solve}}\rVert_\infty$ & $F(0)$-independence & t
 
 \noindent
 Two readings matter.
-First, the stopping error is $\mathrm{tol}/(1-\alpha)$, not $\mathrm{tol}$, because
-the residual carries the extra $(1-\alpha)$ factor --- observed
-$9.1\times10^{-11}$ against the predicted $10^{-10}$ at $\alpha=0.99$, and
-$7.5\times10^{-10}$ against $10^{-9}$ at $\alpha=0.999$: the contraction analysis
-predicts its own stopping error. Second, the empirical decay slope is slightly
+First, the observed stopping differences were consistent with the scale
+$\mathrm{tol}/(1-\alpha)$: $9.1\times10^{-11}$ at $\alpha=0.99$ and
+$7.5\times10^{-10}$ at $\alpha=0.999$. See Section~\ref{sec:theory} for the
+residual bound and its norm. Second, the empirical decay slope is slightly
 steeper than $\ln\alpha$ (e.g.\ $-0.0132$ vs $-0.0101$ at $\alpha=0.99$), so the
 worst-case bound is valid but not tight here; the $\lambda=1$ eigenmode, the
 degree-weighted constant $D^{1/2}\mathbf{1}$, nearly cancels for these starts.
@@ -58,22 +57,25 @@ and 18/18 random perturbations of $F^{*}$ increased $\mathcal{Q}$.
 \section{Equation audit of the paper's operator variants}\label{app:variants}
 
 Table~\ref{tab:variants} records the same check on the alternative normalisations
-($P=D^{-1}W$). Relative gaps are matrix norms; the last column is how many of the
-200 toy predictions change versus the main $S$-based argmax.
+($P=D^{-1}W$). Since $I-\alpha P^\top=(D-\alpha W)D^{-1}$,
+$(I-\alpha P^\top)^{-1}Y=D(D-\alpha W)^{-1}Y$. Thus the two score forms
+described in the paper differ by positive row scaling and give identical
+predictions. The last column instead compares each variant's predictions
+with the main $S$-based method on the 200-point dataset.
 
 \begin{table}[h]\centering\small
 \caption{Section~2/4 identities at $\alpha=0.99$ (\texttt{results/variants\_audit.csv}).
-The printed transpose identity fails as algebra while the classification survives.}
+Relative gaps use the maximum absolute entry, scaled by the larger maximum
+absolute entry of the two score matrices.}
 \label{tab:variants}
 \begin{tabular}{lcc}
 \toprule
 Claim under test & relative gap & argmax shift \\
 \midrule
 $(I-\alpha P)^{-1}Y=(D-\alpha W)^{-1}DY$ & $1.05\times10^{-15}$ & 6/200 \\
-$(I-\alpha P^{\top})^{-1}Y=(D-\alpha W)^{-1}DY$ \emph{(as printed)} & $0.819$ & 6/200 \\
-$(I-\alpha P^{\top})^{-1}Y=D(D-\alpha W)^{-1}Y$ \emph{(corrected)} & $1.36\times10^{-15}$ & 6/200 \\
+$(I-\alpha P^{\top})^{-1}Y=D(D-\alpha W)^{-1}Y$ \emph{(exact identity)} & $1.36\times10^{-15}$ & 6/200 \\
 Section~4 variant as written: $(D-\alpha W)^{-1}Y$ vs $(I-\alpha P^{\top})^{-1}Y$ & $0.828$ & 6/200 \\
-Main $S$-based vs $(I-\alpha P)^{-1}Y$ (positive row scaling) & $0.330$ & 6/200 \\
+Main $S$-based vs $(I-\alpha P)^{-1}Y$ & $0.330$ & 6/200 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -82,14 +84,14 @@ Main $S$-based vs $(I-\alpha P)^{-1}Y$ (positive row scaling) & $0.330$ & 6/200 
 
 \begin{figure}[ht]
   \centering
-  \includegraphics[width=0.58\linewidth]{figs/error_summary_big.png}
+  \includegraphics[width=0.50\linewidth]{figs/error_summary_big.png}
   \caption{Mean error per seed for LGC at five bandwidths against the 1-NN
   baseline on our ten fixed two-moons trials; bars are the sample SD across
   seeds. Our result, not the paper's.}
   \label{fig:errors}
 \end{figure}
 
-\begin{table}[h]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{Two-moons comparison, ten fixed seeds, $n=400$, noise $0.08$, one revealed
 label per class, $\alpha=0.99$, evaluation on unrevealed labels only
 (\texttt{results/comparison/summary.csv}, \texttt{paired.csv}). SD is the sample SD

@@ -6,8 +6,8 @@ In most real datasets the expensive resource is the label, not the example: a
 shop accumulates products faster than category tags, a digit corpus faster than
 transcription. Standard supervised learners ignore everything unlabelled.
 Semi-supervised learning asks whether the geometry of the unlabelled points
-carries usable information about the decision boundary, and Zhou
-et al.~\citet{zhou2003consistency} answer with one compact idea: put labelled and
+carries usable information about the decision boundary, and
+\citet{zhou2003consistency} answer with one compact idea: put labelled and
 unlabelled points into the \emph{same} graph, then diffuse their labels until a
 single score matrix is consistent on that graph at both scales at once.
 
